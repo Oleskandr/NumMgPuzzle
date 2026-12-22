@@ -7,63 +7,139 @@
 
 using namespace std;
 
-//int funSet(int arr[])
-//{
-//    return 0;
-//}
-//
-//
-//
-//class App
-//{
-//    short sizeArray;
-//
-//
-//public:
-//
-//    App() = default;
-//
-//    bool setArraySize(short size)
-//    {
-//        if (size >= 2 && size <= 100)
-//        {
-//            sizeArray = size;
-//            return 1;
-//        }
-//        return 0;
-//    }
-//
-//};
-
-
-class OneBranchNode
+class TridirectionalNode
 {
-
-private:
-
-    char fNum;
-    char sNum;
-    OneBranchNode* nodeChild;
 
 public:
 
-    OneBranchNode()
+    TridirectionalNode()
     {
-        fNum = 0;
-        sNum = 0;
-        nodeChild = NULL;
+        num = 0;
+        nodeRight = nullptr;
+        nodeLeft = nullptr;
+        nodeTop = nullptr;
     }
 
-    int GetFirstNum()
+    TridirectionalNode(int pNum)
     {
-        return fNum;
+        num = pNum;
+        nodeRight = nullptr;
+        nodeLeft = nullptr;
+        nodeTop = nullptr;
     }
 
-    void SetFirstNum(char setIndex)
+    int GetNum()
     {
-        fNum = setIndex;
+        return num;
     }
 
+    void SetNum(char setIndex)
+    {
+        num = setIndex;
+    }
+
+    TridirectionalNode* GetRight()
+    {
+        return nodeRight;
+    }
+
+    void SetRight(TridirectionalNode* pNode)
+    {
+        nodeRight = pNode;
+    }
+
+    TridirectionalNode* GetTop()
+    {
+       return nodeTop;
+    }
+
+    void SetTop(TridirectionalNode* pNode)
+    {
+        nodeTop = pNode;
+    }
+
+    TridirectionalNode* GetLeft()
+    {
+        return nodeLeft;
+    }
+
+    void SetLeft(TridirectionalNode* pNode)
+    {
+        nodeLeft = pNode;
+    }
+
+    TridirectionalNode* MovePointerToNodeRight(TridirectionalNode* pNode)
+    {
+        return pNode->nodeRight;
+    }
+
+    TridirectionalNode* MovePointerToNodeTop(TridirectionalNode* pNode)
+    {
+        return pNode->nodeTop;
+    }
+
+    TridirectionalNode* MovePointerToNodeLeft(TridirectionalNode* pNode)
+    {
+        return pNode->nodeLeft;
+    }
+
+private:
+
+    char num;
+    TridirectionalNode* nodeRight;
+    TridirectionalNode* nodeLeft;
+    TridirectionalNode* nodeTop;
+
+};
+
+class CombinationTree
+{
+
+public:
+
+    CombinationTree(int pNum)
+    {
+        arrow = new TridirectionalNode(pNum);
+    }
+
+    void CreateChild(int pNum)
+    {
+        arrow->SetRight(new TridirectionalNode(pNum));
+        arrow->GetRight()->SetTop(arrow);
+    }
+
+    void CreateNeighbour(int pNum)
+    {
+        arrow->SetLeft(new TridirectionalNode(pNum));
+        arrow->GetLeft()->SetTop(arrow);
+    }
+
+    void MoveToChild()
+    {
+        if (arrow->GetRight() != nullptr)
+            arrow = arrow->MovePointerToNodeRight(arrow);
+    }
+
+    void MoveToNeighbour()
+    {
+        if (arrow->GetRight() != nullptr)
+            arrow = arrow->MovePointerToNodeRight(arrow);
+    }
+
+    void BackToParent()
+    {
+        if (arrow->GetTop() != nullptr)
+            arrow = arrow->MovePointerToNodeTop(arrow);
+    }
+
+    int GetIndex()
+    {
+        return arrow->GetNum();
+    }
+
+private:
+
+    TridirectionalNode* arrow;
 };
 
 class SecondArray
@@ -79,38 +155,53 @@ public:
     {
         vector<vector<int>> arr;
 
-        vector<int> fColumn;
+        vector<int> tRow;
 
         for (int i = 0; i < columnSize; i++)
         {
-            fColumn.push_back(*(&lArr + i) % 100);
+            tRow.push_back(*(&lArr + i) % 100);
         }
 
-        arr.push_back(fColumn);
+        arr.push_back(tRow);
 
-        vector<int> sColumn;
+        vector<int> bRow;
 
         for (int i = 0; i < columnSize; i++)
         {
-            sColumn.push_back(*(&lArr + i) / 10000);
+            bRow.push_back(*(&lArr + i) / 10000);
         }
 
-        arr.push_back(sColumn);
+        arr.push_back(bRow);
 
         return arr;
     }
 
     void PrintArray()
     {
-        for (int i = 0; i < columnSize; i++)
+        for (int i = 0; i < 2; i++)
         {
-            cout << sArr[0][i] << "  " << sArr[1][i] << endl;
+            for (int e = 0; e < columnSize; e++)
+                cout << sArr[i][e] << "  ";
+            cout << endl;
         }
+    }
+
+    int GetValue(int rIndex, int cIndex)
+    {
+        return sArr[rIndex][cIndex];
     }
 
 private:
     int columnSize;
     vector<vector<int>> sArr;
+};
+
+class PuzzleProcessor
+{
+
+public:
+
+    void Call
 };
 
 int main()
@@ -151,7 +242,16 @@ int main()
 
     SecondArray sArr = SecondArray(arr[0], arrSize);
     sArr.PrintArray();
+    cout << sArr.GetValue(0, 3) << endl;
 
+
+    CombinationTree* tree = new CombinationTree(5);
+    tree->CreateChild(10);
+    cout << tree->GetIndex() << endl;
+    tree->MoveToChild();
+    cout << tree->GetIndex() << endl;
+    tree->BackToParent();
+    cout << tree->GetIndex() << endl;
 }
 
 // Run program: Ctrl + F5 or Debug > Start Without Debugging menu
